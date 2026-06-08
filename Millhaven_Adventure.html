@@ -1,0 +1,2230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>The Shadow Over Millhaven — An Interactive D&D Adventure</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,500;1,300;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:      #1a1410;
+  --parchment:#f5ead6;
+  --aged:     #e8d5b0;
+  --gold:     #c9943a;
+  --goldlt:   #e8b84b;
+  --golddark: #8b6320;
+  --crimson:  #8b1a1a;
+  --forest:   #1a4a2a;
+  --midnight: #0d1520;
+  --slate:    #2a3a4a;
+  --mist:     #8a9aaa;
+  --white:    #fdf8f0;
+  --shadow:   rgba(0,0,0,0.6);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--midnight);
+  font-family: 'Crimson Pro', Georgia, serif;
+  color: var(--parchment);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Stars background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(1px 1px at 20% 30%, rgba(255,255,200,0.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 80% 20%, rgba(255,255,200,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 60% 70%, rgba(255,255,200,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 10% 80%, rgba(255,255,200,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 90% 60%, rgba(255,255,200,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 40% 10%, rgba(255,255,200,0.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 70% 45%, rgba(255,255,200,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 30% 55%, rgba(255,255,200,0.6) 0%, transparent 100%),
+    radial-gradient(ellipse at 50% 100%, rgba(13,21,32,0) 0%, rgba(13,21,32,1) 70%),
+    linear-gradient(180deg, #050a12 0%, #0d1520 40%, #111a28 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── SCREEN WRAPPER ── */
+.screen {
+  display: none;
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 24px 20px 80px;
+  animation: fadeIn 0.5s ease;
+}
+.screen.active { display: block; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── TITLE SCREEN ── */
+.title-wrap {
+  text-align: center;
+  padding: 48px 0 32px;
+}
+.title-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  opacity: 0.8;
+}
+.title-main {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(28px, 8vw, 48px);
+  font-weight: 900;
+  color: var(--goldlt);
+  line-height: 1.1;
+  text-shadow: 0 0 40px rgba(201,148,58,0.4);
+  margin-bottom: 8px;
+}
+.title-sub {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(14px, 4vw, 20px);
+  font-weight: 400;
+  color: var(--mist);
+  letter-spacing: 2px;
+  margin-bottom: 32px;
+}
+.title-divider {
+  width: 120px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 0 auto 32px;
+}
+.title-desc {
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--aged);
+  max-width: 480px;
+  margin: 0 auto 40px;
+}
+.char-box {
+  background: rgba(201,148,58,0.08);
+  border: 1px solid rgba(201,148,58,0.25);
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 24px;
+  text-align: left;
+}
+.char-box h3 {
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  color: var(--gold);
+  letter-spacing: 2px;
+  margin-bottom: 14px;
+}
+.char-field {
+  margin-bottom: 12px;
+}
+.char-field label {
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--mist);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.char-field input, .char-field select {
+  width: 100%;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(201,148,58,0.3);
+  border-radius: 4px;
+  padding: 10px 12px;
+  font-family: 'Crimson Pro', serif;
+  font-size: 16px;
+  color: var(--parchment);
+  outline: none;
+  transition: border-color 0.2s;
+}
+.char-field input:focus, .char-field select:focus {
+  border-color: var(--gold);
+}
+.char-field select option { background: #1a2030; }
+.char-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 8px;
+  margin-top: 4px;
+}
+.stat-item {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 4px;
+  padding: 8px 6px;
+  text-align: center;
+}
+.stat-item label {
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--mist);
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+.stat-item input {
+  width: 50px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(201,148,58,0.4);
+  border-radius: 0;
+  padding: 2px 4px;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--goldlt);
+}
+
+/* ── NARRATIVE CARD ── */
+.scene-card {
+  background: linear-gradient(160deg, rgba(30,22,12,0.95) 0%, rgba(20,15,8,0.98) 100%);
+  border: 1px solid rgba(201,148,58,0.2);
+  border-radius: 12px;
+  padding: 28px 24px;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.scene-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+.scene-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 16px;
+  opacity: 0.8;
+}
+.scene-badge::before {
+  content: '';
+  display: inline-block;
+  width: 16px;
+  height: 1px;
+  background: var(--gold);
+}
+.scene-title {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(18px, 5vw, 26px);
+  font-weight: 700;
+  color: var(--goldlt);
+  margin-bottom: 16px;
+  line-height: 1.2;
+}
+.narration {
+  font-size: 17px;
+  line-height: 1.8;
+  color: var(--parchment);
+  margin-bottom: 16px;
+}
+.narration em { color: var(--goldlt); font-style: italic; }
+.narration strong { color: var(--white); font-weight: 500; }
+
+/* NPC dialogue */
+.dialogue {
+  border-left: 3px solid var(--gold);
+  padding: 12px 16px;
+  margin: 16px 0;
+  background: rgba(201,148,58,0.06);
+  border-radius: 0 6px 6px 0;
+}
+.dialogue .speaker {
+  font-family: 'Cinzel', serif;
+  font-size: 12px;
+  color: var(--gold);
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+.dialogue .line {
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--white);
+  font-style: italic;
+}
+
+/* Sound / atmosphere note */
+.atmo {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--mist);
+  letter-spacing: 1px;
+  margin-bottom: 16px;
+  opacity: 0.7;
+}
+
+/* ── CHOICE BUTTONS ── */
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+.choice-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: rgba(201,148,58,0.06);
+  border: 1px solid rgba(201,148,58,0.25);
+  border-radius: 8px;
+  padding: 14px 16px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s;
+  width: 100%;
+  color: var(--parchment);
+  font-family: 'Crimson Pro', serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.choice-btn:hover, .choice-btn:active {
+  background: rgba(201,148,58,0.14);
+  border-color: var(--gold);
+  color: var(--white);
+  transform: translateX(3px);
+}
+.choice-letter {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  background: var(--golddark);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--goldlt);
+  margin-top: 1px;
+}
+.choice-btn:hover .choice-letter { background: var(--gold); color: var(--ink); }
+.choice-text { flex: 1; }
+.choice-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--gold);
+  letter-spacing: 1px;
+  display: block;
+  margin-top: 4px;
+  opacity: 0.7;
+}
+
+/* ── SKILL CHECK ── */
+.skill-check {
+  background: rgba(26,74,42,0.15);
+  border: 1px solid rgba(26,74,42,0.5);
+  border-radius: 10px;
+  padding: 20px;
+  margin: 16px 0;
+}
+.skill-check-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.skill-die {
+  width: 40px;
+  height: 40px;
+  background: var(--forest);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cinzel', serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--goldlt);
+}
+.skill-check-title {
+  font-family: 'Cinzel', serif;
+  font-size: 14px;
+  color: var(--goldlt);
+  letter-spacing: 1px;
+}
+.skill-check-sub {
+  font-size: 13px;
+  color: var(--mist);
+}
+.skill-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.skill-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 6px;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--parchment);
+  font-size: 15px;
+  font-family: 'Crimson Pro', serif;
+}
+.skill-opt.selected {
+  background: rgba(26,74,42,0.3);
+  border-color: #4a9a5a;
+  color: var(--white);
+}
+.skill-opt-dot {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--mist);
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.skill-opt.selected .skill-opt-dot {
+  background: #4a9a5a;
+  border-color: #4a9a5a;
+}
+.roll-area {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: end;
+}
+.roll-field label {
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--mist);
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+}
+.roll-input {
+  width: 100%;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(201,148,58,0.4);
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--goldlt);
+  text-align: center;
+  outline: none;
+}
+.roll-input:focus { border-color: var(--gold); }
+.roll-btn {
+  background: var(--forest);
+  border: 1px solid #4a9a5a;
+  border-radius: 6px;
+  padding: 10px 18px;
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--goldlt);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.roll-btn:hover { background: #1a5a2a; }
+.roll-result {
+  display: none;
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 8px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.roll-result.success {
+  background: rgba(26,74,42,0.3);
+  border: 1px solid #4a9a5a;
+  color: #8adf8a;
+}
+.roll-result.fail {
+  background: rgba(139,26,26,0.2);
+  border: 1px solid var(--crimson);
+  color: #df8a8a;
+}
+.roll-result.partial {
+  background: rgba(139,100,26,0.2);
+  border: 1px solid var(--gold);
+  color: var(--goldlt);
+}
+.formula-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--mist);
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+/* ── COMBAT ── */
+.combat-block {
+  background: rgba(139,26,26,0.12);
+  border: 1px solid rgba(139,26,26,0.4);
+  border-radius: 10px;
+  padding: 20px;
+  margin: 16px 0;
+}
+.combat-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.combat-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--crimson);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+.combat-title {
+  font-family: 'Cinzel', serif;
+  font-size: 15px;
+  color: #df8a8a;
+  letter-spacing: 1px;
+}
+.enemy-stat {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.enemy-stat-item {
+  background: rgba(139,26,26,0.15);
+  border: 1px solid rgba(139,26,26,0.3);
+  border-radius: 6px;
+  padding: 8px;
+  text-align: center;
+}
+.enemy-stat-item .val {
+  font-family: 'Cinzel', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #df8a8a;
+}
+.enemy-stat-item .lbl {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--mist);
+  letter-spacing: 1px;
+  margin-top: 2px;
+}
+
+/* ── PROGRESS BAR ── */
+.progress-wrap {
+  margin-bottom: 20px;
+}
+.progress-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--mist);
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+}
+.progress-bar {
+  height: 3px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--golddark), var(--goldlt));
+  border-radius: 2px;
+  transition: width 0.5s ease;
+}
+
+/* ── LOCATION MAP ── */
+.location-map {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 16px 0;
+}
+.location-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(201,148,58,0.2);
+  border-radius: 8px;
+  padding: 14px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+  color: var(--parchment);
+  font-family: 'Crimson Pro', serif;
+}
+.location-card:hover { background: rgba(201,148,58,0.1); border-color: var(--gold); }
+.location-icon { font-size: 28px; margin-bottom: 8px; display: block; }
+.location-name { font-family: 'Cinzel', serif; font-size: 13px; color: var(--goldlt); margin-bottom: 4px; }
+.location-desc { font-size: 13px; color: var(--mist); }
+
+/* ── VICTORY SCREEN ── */
+.victory-wrap {
+  text-align: center;
+  padding: 32px 0;
+}
+.victory-icon { font-size: 64px; margin-bottom: 16px; display: block; }
+.victory-title {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(24px, 7vw, 36px);
+  font-weight: 900;
+  color: var(--goldlt);
+  text-shadow: 0 0 30px rgba(201,148,58,0.5);
+  margin-bottom: 12px;
+}
+.victory-sub {
+  font-size: 18px;
+  color: var(--aged);
+  line-height: 1.7;
+  margin-bottom: 24px;
+}
+.victory-rewards {
+  background: rgba(201,148,58,0.08);
+  border: 1px solid rgba(201,148,58,0.3);
+  border-radius: 10px;
+  padding: 20px;
+  margin: 20px 0;
+  text-align: left;
+}
+.victory-rewards h3 {
+  font-family: 'Cinzel', serif;
+  font-size: 14px;
+  color: var(--gold);
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+.reward-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  font-size: 16px;
+  color: var(--parchment);
+}
+.reward-item:last-child { border-bottom: none; }
+
+/* ── CTA BUTTON ── */
+.cta-btn {
+  display: block;
+  width: 100%;
+  background: linear-gradient(135deg, var(--golddark), var(--gold));
+  border: none;
+  border-radius: 8px;
+  padding: 16px 24px;
+  font-family: 'Cinzel', serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+  margin-top: 8px;
+}
+.cta-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(201,148,58,0.3); }
+.cta-btn:active { transform: translateY(0); }
+.cta-btn.secondary {
+  background: transparent;
+  border: 1px solid rgba(201,148,58,0.4);
+  color: var(--gold);
+  margin-top: 10px;
+}
+.cta-btn.secondary:hover { background: rgba(201,148,58,0.1); }
+
+/* ── CLUE TRACKER ── */
+.clue-tracker {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 100;
+  background: rgba(13,21,32,0.95);
+  border: 1px solid rgba(201,148,58,0.3);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--gold);
+  display: none;
+  gap: 8px;
+  align-items: center;
+}
+.clue-tracker.visible { display: flex; }
+.clue-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  transition: background 0.3s;
+}
+.clue-dot.filled { background: var(--gold); }
+
+/* ── INFO BOX ── */
+.info-box {
+  background: rgba(201,148,58,0.06);
+  border: 1px solid rgba(201,148,58,0.2);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 6px 6px 0;
+  padding: 12px 14px;
+  margin: 12px 0;
+  font-size: 15px;
+  color: var(--aged);
+  line-height: 1.6;
+}
+.info-box .info-title {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+/* ── NPC CARD ── */
+.npc-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0;
+}
+.npc-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px;
+  padding: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.npc-card:hover { background: rgba(201,148,58,0.08); border-color: rgba(201,148,58,0.3); }
+.npc-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: var(--slate);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.npc-name {
+  font-family: 'Cinzel', serif;
+  font-size: 14px;
+  color: var(--goldlt);
+  margin-bottom: 3px;
+}
+.npc-role { font-size: 13px; color: var(--mist); margin-bottom: 4px; }
+.npc-hint { font-size: 14px; color: var(--aged); font-style: italic; }
+
+/* ── SEPARATOR ── */
+.sep {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  opacity: 0.4;
+}
+.sep::before, .sep::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--gold);
+}
+.sep span { font-family: 'Cinzel', serif; font-size: 11px; color: var(--gold); letter-spacing: 2px; }
+
+/* ── VOCAB BOX ── */
+.vocab-box {
+  background: rgba(42,58,74,0.4);
+  border: 1px solid rgba(138,154,170,0.2);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-top: 20px;
+}
+.vocab-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--mist);
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+.vocab-item {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.vocab-item strong { color: var(--goldlt); min-width: 100px; }
+.vocab-item span { color: var(--mist); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 400px) {
+  .char-row { grid-template-columns: 1fr; }
+  .location-map { grid-template-columns: 1fr; }
+  .enemy-stat { grid-template-columns: repeat(3,1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- CLUE TRACKER -->
+<div class="clue-tracker" id="clueTracker">
+  🔑 CLUES:
+  <div class="clue-dot" id="c1"></div>
+  <div class="clue-dot" id="c2"></div>
+  <div class="clue-dot" id="c3"></div>
+  <div class="clue-dot" id="c4"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCREEN 0: TITLE & CHARACTER SETUP
+══════════════════════════════════════════════════════════════ -->
+<div class="screen active" id="s0">
+  <div class="title-wrap">
+    <p class="title-eyebrow">Words & Worlds · Interactive Adventure</p>
+    <h1 class="title-main">The Shadow Over<br>Millhaven</h1>
+    <p class="title-sub">An Interactive D&D Story</p>
+    <div class="title-divider"></div>
+    <p class="title-desc">
+      The village of <em>Millhaven</em> has been silent for three days.
+      No merchants. No smoke from chimneys. No sound.
+      You are the only adventurer who answered the call.
+      <br><br>
+      <strong>Read each scene carefully. Make your decisions. The story responds to your choices.</strong>
+    </p>
+  </div>
+
+  <div class="char-box">
+    <h3>⚔ YOUR CHARACTER</h3>
+    <div class="char-row">
+      <div class="char-field">
+        <label>Character Name</label>
+        <input type="text" id="charName" placeholder="Your hero's name..." maxlength="24">
+      </div>
+      <div class="char-field">
+        <label>Class</label>
+        <select id="charClass">
+          <option value="">— Choose —</option>
+          <option value="Fighter">Fighter</option>
+          <option value="Wizard">Wizard</option>
+          <option value="Rogue">Rogue</option>
+          <option value="Cleric">Cleric</option>
+          <option value="Ranger">Ranger</option>
+          <option value="Paladin">Paladin</option>
+          <option value="Bard">Bard</option>
+          <option value="Barbarian">Barbarian</option>
+        </select>
+      </div>
+    </div>
+    <div class="char-field">
+      <label>Your Key Stats — Fill from your character sheet</label>
+      <div class="stat-grid">
+        <div class="stat-item"><label>STR MOD</label><input type="number" id="strMod" placeholder="+0" min="-5" max="10"></div>
+        <div class="stat-item"><label>DEX MOD</label><input type="number" id="dexMod" placeholder="+0" min="-5" max="10"></div>
+        <div class="stat-item"><label>CON MOD</label><input type="number" id="conMod" placeholder="+0" min="-5" max="10"></div>
+        <div class="stat-item"><label>INT MOD</label><input type="number" id="intMod" placeholder="+0" min="-5" max="10"></div>
+        <div class="stat-item"><label>WIS MOD</label><input type="number" id="wisMod" placeholder="+0" min="-5" max="10"></div>
+        <div class="stat-item"><label>CHA MOD</label><input type="number" id="chaMod" placeholder="+0" min="-5" max="10"></div>
+      </div>
+    </div>
+    <div class="char-row">
+      <div class="char-field">
+        <label>Proficiency Bonus</label>
+        <input type="number" id="profBonus" placeholder="+2" value="2">
+      </div>
+      <div class="char-field">
+        <label>Level</label>
+        <input type="number" id="charLevel" placeholder="2" value="2">
+      </div>
+    </div>
+  </div>
+
+  <button class="cta-btn" onclick="startAdventure()">▶ BEGIN THE ADVENTURE</button>
+
+  <div class="vocab-box" style="margin-top:24px">
+    <p class="vocab-title">📖 KEY VOCABULARY</p>
+    <div class="vocab-item"><strong>adventurer</strong><span>an explorer who takes dangerous missions for reward</span></div>
+    <div class="vocab-item"><strong>merchant</strong><span>a person who buys and sells goods for a living</span></div>
+    <div class="vocab-item"><strong>encounter</strong><span>an unexpected meeting, especially with danger</span></div>
+    <div class="vocab-item"><strong>dungeon</strong><span>an underground prison or dangerous underground area</span></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCREEN 1: ARRIVAL AT MILLHAVEN
+══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="s1">
+  <div class="progress-wrap">
+    <div class="progress-label"><span>CHAPTER 1 — ARRIVAL</span><span>Scene 1 of 7</span></div>
+    <div class="progress-bar"><div class="progress-fill" style="width:14%"></div></div>
+  </div>
+
+  <div class="scene-card">
+    <p class="scene-badge">CHAPTER 1</p>
+    <h2 class="scene-title">The Village at the End of the Road</h2>
+    <p class="atmo">🌫 Thick fog. The smell of ash. Absolute silence.</p>
+    <p class="narration">
+      The road to <strong>Millhaven</strong> ends at a broken wooden gate.
+      Beyond it, the village stretches into the grey morning mist —
+      houses with dark windows, an empty market square, a well with a bucket still swaying in the wind.
+    </p>
+    <p class="narration">
+      Millhaven had <em>two hundred people</em> three days ago.
+      The letter you received said simply: <em>"Help us. Something took everyone."</em>
+      No signature.
+    </p>
+    <p class="narration">
+      As you enter the village, you notice three things immediately:
+      a faint light moving behind the window of the <strong>inn</strong>,
+      fresh footprints in the mud leading toward the <strong>church</strong>,
+      and the smell of something burning from the direction of the <strong>blacksmith's forge</strong>.
+    </p>
+  </div>
+
+  <div class="scene-card">
+    <h2 class="scene-title">Where do you go first?</h2>
+    <p class="narration" style="margin-bottom:16px">Each location holds information. Choose carefully — you can only visit <em>one</em> before the situation changes.</p>
+
+    <div class="location-map">
+      <div class="location-card" onclick="goTo('s2a')">
+        <span class="location-icon">🏚</span>
+        <div class="location-name">The Rusty Flagon Inn</div>
+        <div class="location-desc">A light moves inside. Someone is still here.</div>
+      </div>
+      <div class="location-card" onclick="goTo('s2b')">
+        <span class="location-icon">⛪</span>
+        <div class="location-name">The Church of Avandra</div>
+        <div class="location-desc">Fresh footprints in the mud lead here.</div>
+      </div>
+      <div class="location-card" onclick="goTo('s2c')">
+        <span class="location-icon">🔥</span>
+        <div class="location-name">The Blacksmith's Forge</div>
+        <div class="location-desc">Something is burning. Someone — or something — is inside.</div>
+      </div>
+      <div class="location-card" onclick="goTo('s2d')">
+        <span class="location-icon">🔍</span>
+        <div class="location-name">Investigate the Square</div>
+        <div class="location-desc">Search for clues in the open area first.</div>
+      </div>
+    </div>
+
+    <div class="vocab-box">
+      <p class="vocab-title">📖 VOCABULARY</p>
+      <div class="vocab-item"><strong>blacksmith</strong><span>a person who makes and repairs metal objects and tools</span></div>
+      <div class="vocab-item"><strong>footprint</strong><span>a mark left by a foot on a soft surface such as mud</span></div>
+      <div class="vocab-item"><strong>forge</strong><span>a furnace where metal is heated and shaped</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCREEN 2A: THE INN — MARTA
+══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="s2a">
+  <div class="progress-wrap">
+    <div class="progress-label"><span>THE RUSTY FLAGON INN</span><span>Scene 2 of 7</span></div>
+    <div class="progress-bar"><div class="progress-fill" style="width:28%"></div></div>
+  </div>
+
+  <div class="scene-card">
+    <p class="scene-badge">NPC ENCOUNTER</p>
+    <h2 class="scene-title">Marta, the Innkeeper</h2>
+    <p class="atmo">🕯 Candlelight. The sound of someone crying quietly.</p>
+    <p class="narration">
+      You push open the inn door. Inside, behind the bar, a woman in her fifties
+      crouches with a kitchen knife in one hand and a candle in the other.
+      When she sees you — your armour, your weapons — she does not run.
+      She breathes out slowly. She has been waiting.
+    </p>
+    <div class="dialogue">
+      <p class="speaker">MARTA — Innkeeper of The Rusty Flagon</p>
+      <p class="line">"Thank the gods. I thought I was the last one left. Three nights ago, the fog came down and by morning... they were gone. Every single one. No screams. No fighting. Just — gone. I hid in the cellar."</p>
+    </div>
+    <p class="narration">She is frightened but coherent. She clearly knows something. How do you approach her?</p>
+  </div>
+
+  <div class="scene-card">
+    <h2 class="scene-title">How do you speak to Marta?</h2>
+    <div class="choices">
+      <button class="choice-btn" onclick="goTo('s3a_per')">
+        <span class="choice-letter">A</span>
+        <span class="choice-text">
+          Speak calmly and show your adventurer's badge to gain her trust
+          <span class="choice-tag">CHA — Persuasion · Build alliance</span>
+        </span>
+      </button>
+      <button class="choice-btn" onclick="goTo('s3a_ins')">
+        <span class="choice-letter">B</span>
+        <span class="choice-text">
+          Ask direct questions: "What exactly did you see? Any detail matters."
+          <span class="choice-tag">WIS — Insight · Extract information</span>
+        </span>
+      </button>
+      <button class="choice-btn" onclick="goTo('s3a_int')">
+        <span class="choice-letter">C</span>
+        <span class="choice-text">
+          Intimidate: "If you know something and you're hiding it, people will die."
+          <span class="choice-tag">CHA — Intimidation · High risk, high reward</span>
+        </span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCREEN 2B: THE CHURCH — BROTHER ALDRIC
+══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="s2b">
+  <div class="progress-wrap">
+    <div class="progress-label"><span>THE CHURCH OF AVANDRA</span><span>Scene 2 of 7</span></div>
+    <div class="progress-bar"><div class="progress-fill" style="width:28%"></div></div>
+  </div>
+
+  <div class="scene-card">
+    <p class="scene-badge">NPC ENCOUNTER</p>
+    <h2 class="scene-title">Brother Aldric, the Priest</h2>
+    <p class="atmo">⛪ Incense. Cold stone. Candles burning low on the altar.</p>
+    <p class="narration">
+      The church is open. Inside, an old priest kneels at the altar, praying under his breath.
+      The footprints in the mud outside were his. He has been here all night.
+      He hears you enter but does not turn around immediately.
+    </p>
+    <div class="dialogue">
+      <p class="speaker">BROTHER ALDRIC — Priest of Avandra</p>
+      <p class="line">"I have been praying for someone to come. I know what took them. I have seen it before — forty years ago, in another village, another valley. But I need to know I can trust you before I tell you where to look."</p>
+    </div>
+    <p class="narration">He turns to face you. His eyes are sharp for an old man. He is testing you with every word he says.</p>
+  </div>
+
+  <div class="scene-card">
+    <h2 class="scene-title">How do you respond to Brother Aldric?</h2>
+    <div class="choices">
+      <button class="choice-btn" onclick="goTo('s3b_rel')">
+        <span class="choice-letter">A</span>
+        <span class="choice-text">
+          Mention that you respect the gods — speak of duty and protection
+          <span class="choice-tag">CHA — Persuasion · Religious common ground</span>
+        </span>
+      </button>
+      <button class="choice-btn" onclick="goTo('s3b_his')">
+        <span class="choice-letter">B</span>
+        <span class="choice-text">
+          Ask him about the incident forty years ago first
+          <span class="choice-tag">INT — History · Gather context before acting</span>
+        </span>
+      </button>
+      <button class="choice-btn" onclick="goTo('s3b_dir')">
+        <span class="choice-letter">C</span>
+        <span class="choice-text">
+          Tell him directly: "There is no time for tests. Tell me where to look."
+          <span class="choice-tag">Direct approach · Skip the trust-building</span>
+        </span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCREEN 2C: THE FORGE — GRAK
+══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="s2c">
+  <div class="progress-wrap">
+    <div class="progress-label"><span>THE BLACKSMITH'S FORGE</span><span>Scene 2 of 7</span></div>
+    <div class="progress-bar"><div class="progress-fill" style="width:28%"></div></div>
+  </div>
+
+  <div class="scene-card">
+    <p class="scene-badge">UNEXPECTED ENCOUNTER</p>
+    <h2 class="scene-title">Grak, the Half-Orc Blacksmith</h2>
+    <p class="atmo">🔥 Heat. The smell of hot metal. A massive figure working at the forge.</p>
+    <p class="narration">
+      The forge is not empty. A half-orc the size of a small bear
+      hammers at a piece of metal with focused intensity.
+      He is not scared. He is <em>preparing</em>.
+    </p>
+    <p class="narration">
+      When he sees you, he sets down his hammer slowly —
+      a gesture of respect between people who are ready for trouble.
+    </p>
+    <div class="dialogue">
+      <p class="speaker">GRAK — Blacksmith of Millhaven</p>
+      <p class="line">"Good. Someone came. I have been making weapons since the fog lifted because I knew — whatever took them — it will come back for the rest of us. I know where the entrance to its lair is. I have known for years. But I cannot go alone."</p>
+    </div>
+  </div>
+
+  <div class="scene-card">
+    <h2 class="scene-title">How do you respond to Grak?</h2>
+    <div class="choices">
+      <button class="choice-btn" onclick="goTo('s3c_all')">
+        <span class="choice-letter">A</span>
+        <span class="choice-text">
+          Offer to go together — accept him as an ally immediately
+          <span class="choice-tag">Alliance · Grak joins as an NPC companion</span>
+        </span>
+      </button>
+      <button class="choice-btn" onclick="goTo('s3c_inf')">
+        <span class="choice-letter">B</span>
+        <span class="choice-text">
+          Ask for the location of the lair and more details before deciding
+          <span class="choice-tag">INT — Investigation · Gather intelligence first</span>
+        </span>
+      </button>
+      <button class="choice-btn" onclick="goTo('s3c_wep')">
+        <span class="choice-letter">C</span>
+        <span class="choice-text">
+          Ask him to make or improve a weapon for you before you go
+          <span class="choice-tag">Preparation · Get a gear advantage</span>
+        </span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCREEN 2D: THE SQUARE — INVESTIGATION
+══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="s2d">
+  <div class="progress-wrap">
+    <div class="progress-label"><span>THE MARKET SQUARE</span><span>Scene 2 of 7</span></div>
+    <div class="progress-bar"><div class="progress-fill" style="width:28%"></div></div>
+  </div>
+
+  <div class="scene-card">
+    <p class="scene-badge">SKILL CHECK — INVESTIGATION</p>
+    <h2 class="scene-title">Reading the Scene</h2>
+    <p class="atmo">🔍 Fog. Mud. Overturned carts. An eerie stillness.</p>
+    <p class="narration">
+      You move carefully through the market square, reading the scene like a page in a book.
+      The carts are overturned but <em>not scattered</em> — as if people put them down and simply walked away.
+      There are no signs of struggle. No blood. No broken doors.
+    </p>
+    <p class="narration">
+      Something in the mud catches your eye: a <strong>large circular symbol</strong>
+      pressed into the earth near the well. It looks like it was drawn deliberately.
+      You have seen this symbol somewhere before — or have you?
+    </p>
+  </div>
+
+  <div class="scene-card">
+    <p class="scene-badge">⚔ SKILL CHECK</p>
+    <h2 class="scene-title">Identify the Symbol</h2>
+
+    <div class="skill-check">
+      <div class="skill-check-header">
+        <div class="skill-die">d20</div>
+        <div>
+          <p class="skill-check-title">INTELLIGENCE — ARCANA or HISTORY</p>
+          <p class="skill-check-sub">DC 13 — Do you recognise the symbol?</p>
+        </div>
+      </div>
+
+      <p class="narration" style="margin-bottom:12px;font-size:15px">Choose which skill you use — then enter your roll result (d20 + your modifier + proficiency if trained).</p>
+
+      <div class="skill-options">
+        <div class="skill-opt" onclick="selectSkill(this,'Arcana (INT)','intMod')">
+          <div class="skill-opt-dot"></div>
+          Arcana (INT) — You recognise it as a magical symbol
+        </div>
+        <div class="skill-opt" onclick="selectSkill(this,'History (INT)','intMod')">
+          <div class="skill-opt-dot"></div>
+          History (INT) — You recall it from historical records
+        </div>
+      </div>
+
+      <p class="formula-tag">FORMULA: d20 + INT modifier + proficiency bonus (if trained) = TOTAL</p>
+      <div class="roll-area">
+        <div class="roll-field">
+          <label>YOUR TOTAL ROLL</label>
+          <input class="roll-input" type="number" id="rollS2d" placeholder="?" min="1" max="30">
+        </div>
+        <button class="roll-btn" onclick="resolveRoll('s2d','rollS2d',13,'s3d_suc','s3d_fail','s3d_suc')">ROLL</button>
+      </div>
+      <div class="roll-result" id="res-s2d"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCREEN 3A — MARTA RESPONSES (all paths lead to s4)
+══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="s3a_per">
+  <div class="scene-card">
+    <p class="scene-badge">SKILL CHECK — PERSUASION</p>
+    <h2 class="scene-title">Earning Marta's Trust</h2>
+    <div class="skill-check">
+      <div class="skill-check-header">
+        <div class="skill-die">d20</div>
+        <div>
+          <p class="skill-check-title">CHA — PERSUASION</p>
+          <p class="skill-check-sub">DC 11 — She is already half-willing to trust you</p>
+        </div>
+      </div>
+      <div class="skill-options">
+        <div class="skill-opt selected" style="pointer-events:none">
+          <div class="skill-opt-dot filled"></div>
+          Persuasion (CHA) — Speak with warmth and authority
+        </div>
+      </div>
+      <p class="formula-tag">d20 + CHA modifier + proficiency = TOTAL</p>
+      <div class="roll-area">
+        <div class="roll-field"><label>YOUR TOTAL</label><input class="roll-input" type="number" id="roll3aper" placeholder="?"></div>
+        <button class="roll-btn" onclick="resolveRoll('3aper','roll3aper',11,'s3a_suc','s3a_par','s3a_suc')">ROLL</button>
+      </div>
+      <div class="roll-result" id="res-3aper"></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="s3a_ins">
+  <div class="scene-card">
+    <p class="scene-badge">SKILL CHECK — INSIGHT</p>
+    <h2 class="scene-title">Reading Marta</h2>
+    <div class="skill-check">
+      <div class="skill-check-header">
+        <div class="skill-die">d20</div>
+        <div>
+          <p class="skill-check-title">WIS — INSIGHT</p>
+          <p class="skill-check-sub">DC 12 — Is she telling you everything she knows?</p>
+        </div>
+      </div>
+      <div class="skill-options">
+        <div class="skill-opt selected" style="pointer-events:none">
+          <div class="skill-opt-dot filled"></div>
+          Insight (WIS) — Read her body language and words carefully
+        </div>
+      </div>
+      <p class="formula-tag">d20 + WIS modifier + proficiency = TOTAL</p>
+      <div class="roll-area">
+        <div class="roll-field"><label>YOUR TOTAL</label><input class="roll-input" type="number" id="roll3ains" placeholder="?"></div>
+        <button class="roll-btn" onclick="resolveRoll('3ains','roll3ains',12,'s3a_suc','s3a_par','s3a_suc')">ROLL</button>
+      </div>
+      <div class="roll-result" id="res-3ains"></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="s3a_int">
+  <div class="scene-card">
+    <p class="scene-badge">SKILL CHECK — INTIMIDATION</p>
+    <h2 class="scene-title">Pressing Marta Hard</h2>
+    <div class="skill-check">
+      <div class="skill-check-header">
+        <div class="skill-die">d20</div>
+        <div>
+          <p class="skill-check-title">CHA — INTIMIDATION</p>
+          <p class="skill-check-sub">DC 14 — She is already scared. This might backfire.</p>
+        </div>
+      </div>
+      <div class="skill-options">
+        <div class="skill-opt selected" style="pointer-events:none">
+          <div class="skill-opt-dot filled"></div>
+          Intimidation (CHA) — Use your presence to extract the truth
+        </div>
+      </div>
+      <p class="formula-tag">d20 + CHA modifier + proficiency = TOTAL</p>
+      <div class="roll-area">
+        <div class="roll-field"><label>YOUR TOTAL</label><input class="roll-input" type="number" id="roll3aint" placeholder="?"></div>
+        <button class="roll-btn" onclick="resolveRoll('3aint','roll3aint',14,'s3a_suc','s3a_par','s3a_par')">ROLL</button>
+      </div>
+      <div class="roll-result" id="res-3aint"></div>
+    </div>
+  </div>
+</div>
+
+<!-- S3A OUTCOMES -->
+<div class="screen" id="s3a_suc">
+  <div class="scene-card">
+    <p class="scene-badge">✓ SUCCESS</p>
+    <h2 class="scene-title">Marta Tells You Everything</h2>
+    <div class="dialogue">
+      <p class="speaker">MARTA</p>
+      <p class="line">"The old dungeon under Thornhill — east of the village, through the dead forest. We all knew it was there. We told the children to stay away. Three weeks ago a man came — called himself a 'collector'. He went down there and never came back. Then the fog started. Then... people started walking toward Thornhill at night, in their sleep. I watched from my window. They didn't come back either."</p>
+    </div>
+    <div class="info-box">
+      <p class="info-title">🔑 CLUE GAINED</p>
+      A mysterious collector entered the dungeon under Thornhill three weeks ago. The villagers were drawn there in their sleep. The fog is connected to whatever is in the dungeon.
+    </div>
+    <button class="cta-btn" onclick="gainClue(1); goTo('s4')">Continue to Chapter 2 →</button>
+  </div>
+</div>
+
+<div class="screen" id="s3a_par">
+  <div class="scene-card">
+    <p class="scene-badge">◐ PARTIAL</p>
+    <h2 class="scene-title">Marta Tells You Part of the Truth</h2>
+    <div class="dialogue">
+      <p class="speaker">MARTA</p>
+      <p class="line">"East of the village. Thornhill. There is something underground there. That is all I know. I don't want to know more than that."</p>
+    </div>
+    <div class="info-box">
+      <p class="info-title">🔑 PARTIAL CLUE</p>
+      You know the general direction — Thornhill, east of the village. But you don't have the details Marta could have given you.
+    </div>
+    <button class="cta-btn" onclick="goTo('s4')">Continue to Chapter 2 →</button>
+  </div>
+</div>
+
+<!-- Simplified paths for other NPCs — all converge to s4 -->
+<div class="screen" id="s3b_rel">
+  <div class="scene-card">
+    <p class="scene-badge">NPC — BROTHER ALDRIC</p>
+    <h2 class="scene-title">The Priest Opens Up</h2>
+    <div class="dialogue">
+      <p class="speaker">BROTHER ALDRIC</p>
+      <p class="line">"Forty years ago, in the village of Greywater, a creature called a Shadow Drake nested under the old hill fort. It fed on dreams — drew people to it through the fog. They found everyone alive, down below, sleeping in a circle around the creature. The Drake was young then. It is not young now. Under Thornhill — the eastern hill — there is an entrance hidden behind the miller's old waterwheel."</p>
+    </div>
+    <div class="info-box">
+      <p class="info-title">🔑 CLUE GAINED</p>
+      The creature is a Shadow Drake — it feeds on dreams and draws people with magical fog. The villagers are alive, sleeping underground. The entrance is behind the old waterwheel at Thornhill.
+    </div>
+    <button class="cta-btn" onclick="gainClue(1); gainClue(2); goTo('s4')">Continue to Chapter 2 →</button>
+  </div>
+</div>
+
+<div class="screen" id="s3b_his">
+  <div class="scene-card">
+    <p class="scene-badge">NPC — BROTHER ALDRIC</p>
+    <h2 class="scene-title">A Lesson in History</h2>
+    <div class="dialogue">
+      <p class="speaker">BROTHER ALDRIC</p>
+      <p class="line">"Shadow Drakes. They are not in most books. They live underground and produce a fog that puts humans into a sleeping trance. The people of this village are not dead — they are dreaming, underground, feeding the Drake with their dreams. It is how the creature grows stronger. The entrance is on Thornhill, to the east."</p>
+    </div>
+    <div class="info-box">
+      <p class="info-title">🔑 CLUE GAINED + COMBAT TIP</p>
+      Shadow Drakes are resistant to physical attacks but vulnerable to radiant and fire damage. They cannot move in strong light. Knowing this gives you Advantage on your first attack in the dungeon.
+    </div>
+    <button class="cta-btn" onclick="gainClue(1); gainClue(3); goTo('s4')">Continue to Chapter 2 →</button>
+  </div>
+</div>
+
+<div class="screen" id="s3b_dir">
+  <div class="scene-card">
+    <p class="scene-badge">NPC — BROTHER ALDRIC</p>
+    <h2 class="scene-title">The Direct Approach</h2>
+    <div class="dialogue">
+      <p class="speaker">BROTHER ALDRIC</p>
+      <p class="line">"Very well. Thornhill. East. The old waterwheel. That is all I will say to someone who does not listen."</p>
+    </div>
+    <p class="narration">He turns back to the altar. You have the location but not the knowledge he could have shared. This will matter in the dungeon.</p>
+    <button class="cta-btn" onclick="goTo('s4')">Continue to Chapter 2 →</button>
+  </div>
+</div>
+
+<div class="screen" id="s3c_all">
+  <div class="scene-card">
+    <p class="scene-badge">ALLY GAINED — GRAK</p>
+    <h2 class="scene-title">Two Against the Dark</h2>
+    <div class="dialogue">
+      <p class="speaker">GRAK</p>
+      <p class="line">"Good. I have made extra weapons. The entrance to the lair is under Thornhill — there is a passage behind the old waterwheel. The thing down there hates light. I brought torches. Many torches."</p>
+    </div>
+    <div class="info-box">
+      <p class="info-title">🌿 ALLY: GRAK JOINS YOU</p>
+      Grak accompanies you. In the final combat, you gain Advantage on your Attack Roll for the first round because he draws the creature's attention.
+    </div>
+    <button class="cta-btn" onclick="gainClue(1); gainClue(4); goTo('s4')">Continue to Chapter 2 →</button>
+  </div>
+</div>
+
+<div class="screen" id="s3c_inf">
+  <div class="scene-card">
+    <p class="scene-badge">INTELLIGENCE GATHERED</p>
+    <h2 class="scene-title">Grak's Knowledge</h2>
+    <div class="dialogue">
+      <p class="speaker">GRAK</p>
+      <p class="line">"Entrance: behind the old waterwheel on Thornhill, east. The creature is some kind of Drake — it lives in the dark and it hates direct light. I heard it move under the hill three months ago. It has been getting stronger. The villagers are down there. Alive, I think, but sleeping."</p>
+    </div>
+    <div class="info-box"><p class="info-title">🔑 CLUE GAINED</p>The villagers are alive and sleeping underground. The Drake hates light.</div>
+    <button class="cta-btn" onclick="gainClue(1); gainClue(3); goTo('s4')">Continue to Chapter 2 →</button>
+  </div>
+</div>
+
+<div class="screen" id="s3c_wep">
+  <div class="scene-card">
+    <p class="scene-badge">PREPARATION</p>
+    <h2 class="scene-title">A Gift from the Forge</h2>
+    <p class="narration">Grak nods and spends fifteen minutes reinforcing your weapon or armour. He also gives you two torches and tells you the location of the dungeon entrance.</p>
+    <div class="info-box">
+      <p class="info-title">⚔ ITEM GAINED: ENHANCED WEAPON</p>
+      Your weapon deals +1 damage on all rolls in the final encounter. Grak also tells you the entrance is behind the waterwheel on Thornhill, east of the village.
+    </div>
+    <button class="cta-btn" onclick="gainClue(1); goTo('s4')">Continue to Chapter 2 →</button>
+  </div>
+</div>
+
+<div class="screen" id="s3d_suc">
+  <div class="scene-card">
+    <p class="scene-badge">✓ SUCCESS — ARCANA / HISTORY</p>
+    <h2 class="scene-title">You Know This Symbol</h2>
+    <p class="narration">The symbol clicks into place in your memory. It is a <strong>Dreaming Circle</strong> — used in ancient rituals to mark territory claimed by a Dream Drake, a creature that feeds on the sleeping minds of living beings. The symbol means: <em>this place belongs to the dark below</em>.</p>
+    <div class="info-box">
+      <p class="info-title">🔑 CLUE + COMBAT ADVANTAGE</p>
+      Dream Drakes are vulnerable to fire and radiant damage. They are blinded by bright light. This knowledge gives you Advantage on your first Saving Throw in the dungeon.
+    </div>
+    <button class="cta-btn" onclick="gainClue(1); gainClue(2); goTo('s4')">Continue to Chapter 2 →</button>
+  </div>
+</div>
+
+<div class="screen" id="s3d_fail">
+  <div class="scene-card">
+    <p class="scene-badge">✗ FAILED ROLL</p>
+    <h2 class="scene-title">An Unfamiliar Symbol</h2>
+    <p class="narration">You study the symbol carefully but you cannot identify it. You sketch it in your journal. Perhaps someone in the village will recognise it.</p>
+    <p class="narration">You decide to check the inn — the light you saw earlier is still moving behind the window.</p>
+    <button class="cta-btn" onclick="goTo('s2a')">Go to the inn →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCREEN 4: THORNHILL — THE ENTRANCE
+══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="s4">
+  <div class="progress-wrap">
+    <div class="progress-label"><span>CHAPTER 2 — THE DUNGEON</span><span>Scene 3 of 7</span></div>
+    <div class="progress-bar"><div class="progress-fill" style="width:42%"></div></div>
+  </div>
+
+  <div class="scene-card">
+    <p class="scene-badge">CHAPTER 2</p>
+    <h2 class="scene-title">Thornhill — The Entrance</h2>
+    <p class="atmo">🌑 Dead trees. A rotting waterwheel. Silence from the earth below.</p>
+    <p class="narration">
+      You find the entrance exactly where you were told — or guessed — it would be:
+      behind the old waterwheel, a stone door half-buried in the hillside.
+      It is cold to the touch despite the morning air.
+      The fog is thicker here. It curls around your boots like fingers.
+    </p>
+    <p class="narration">
+      Beyond the door, a <strong>stone staircase</strong> descends into absolute darkness.
+      From somewhere below comes a sound — not a roar, not a voice —
+      but a low, rhythmic <em>breathing</em>. Slow. Enormous. Steady.
+    </p>
+    <p class="narration">
+      You notice two passages at the bottom of the staircase: one leads toward the sound, one leads away from it — toward what seems to be a faint blue light.
+    </p>
+  </div>
+
+  <div class="scene-card">
+    <h2 class="scene-title">Which passage do you take?</h2>
+    <div class="choices">
+      <button class="choice-btn" onclick="goTo('s5a')">
+        <span class="choice-letter">A</span>
+        <span class="choice-text">
+          Follow the breathing — go directly toward the creature
+          <span class="choice-tag">Direct approach — skips exploration, higher risk</span>
+        </span>
+      </button>
+      <button class="choice-btn" onclick="goTo('s5b')">
+        <span class="choice-letter">B</span>
+        <span class="choice-text">
+          Follow the blue light — explore first, gather information
+          <span class="choice-tag">Exploration — may find the villagers or a useful item</span>
+        </span>
+      </button>
+      <button class="choice-btn" onclick="goTo('s5c')">
+        <span class="choice-letter">C</span>
+        <span class="choice-text">
+          Use Stealth to move silently and observe the creature before acting
+          <span class="choice-tag">DEX — Stealth · Scout before committing</span>
+        </span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCREEN 5A: DIRECT PATH
+══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="s5a">
+  <div class="scene-card">
+    <p class="scene-badge">DIRECT APPROACH</p>
+    <h2 class="scene-title">Into the Dark</h2>
+    <p class="narration">You walk toward the sound. The breathing gets louder. The passage opens into a vast underground chamber — and you see it.</p>
+    <p class="narration">
+      The <strong>Shadow Drake</strong> is enormous — a serpentine creature, dark as ink, with wings folded against its body.
+      Its eyes are closed. Around it in a perfect circle, <em>two hundred people</em> sleep
+      on the stone floor, their faces peaceful, their chests rising and falling.
+    </p>
+    <p class="narration">The Drake's eyes open. They are the colour of deep water. It has heard you.</p>
+    <button class="cta-btn" onclick="goTo('s6')">Prepare for combat →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCREEN 5B: BLUE LIGHT — EXPLORATION
+══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="s5b">
+  <div class="scene-card">
+    <p class="scene-badge">EXPLORATION — PERCEPTION CHECK</p>
+    <h2 class="scene-title">The Blue Light Passage</h2>
+    <p class="atmo">💙 Cold blue luminescence. The walls are covered in glowing fungi.</p>
+    <p class="narration">
+      The passage leads to a smaller chamber. In the centre, a glowing blue crystal sits on a stone pedestal — surrounded by sleeping villagers.
+      Near the pedestal, you find a leather satchel belonging to <em>"the collector"</em> Marta mentioned.
+      Inside: notes, a vial, and a rough map of the Drake's chamber.
+    </p>
+
+    <div class="skill-check">
+      <div class="skill-check-header">
+        <div class="skill-die">d20</div>
+        <div>
+          <p class="skill-check-title">INT — INVESTIGATION or WIS — PERCEPTION</p>
+          <p class="skill-check-sub">DC 12 — Understand what the collector found</p>
+        </div>
+      </div>
+      <div class="skill-options">
+        <div class="skill-opt" onclick="selectSkill(this,'Investigation (INT)','intMod')">
+          <div class="skill-opt-dot"></div>Investigation (INT) — Read the notes carefully
+        </div>
+        <div class="skill-opt" onclick="selectSkill(this,'Perception (WIS)','wisMod')">
+          <div class="skill-opt-dot"></div>Perception (WIS) — Notice something important in the room
+        </div>
+      </div>
+      <p class="formula-tag">d20 + modifier + proficiency = TOTAL</p>
+      <div class="roll-area">
+        <div class="roll-field"><label>YOUR TOTAL</label><input class="roll-input" type="number" id="roll5b" placeholder="?"></div>
+        <button class="roll-btn" onclick="resolveRoll('5b','roll5b',12,'s5b_suc','s5b_fail','s5b_suc')">ROLL</button>
+      </div>
+      <div class="roll-result" id="res-5b"></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="s5b_suc">
+  <div class="scene-card">
+    <p class="scene-badge">✓ SUCCESS</p>
+    <h2 class="scene-title">The Collector's Secret</h2>
+    <p class="narration">The notes reveal that the collector — a scholar named Erasmus Vane — discovered that the Shadow Drake can be <strong>forced to release its victims</strong> if its connection to the Dream Crystal is severed. The vial contains a compound that, poured on the crystal, will wake the sleepers and weaken the Drake significantly before the fight.</p>
+    <div class="info-box">
+      <p class="info-title">⚗ ITEM GAINED: VANE'S COMPOUND</p>
+      Before combat, you can pour the compound on the Dream Crystal. This frees the villagers immediately AND the Drake enters combat at half HP (already weakened).
+    </div>
+    <button class="cta-btn" onclick="gainClue(2); gainClue(3); goTo('s6')">Use the compound and face the Drake →</button>
+  </div>
+</div>
+
+<div class="screen" id="s5b_fail">
+  <div class="scene-card">
+    <p class="scene-badge">✗ PARTIAL INFORMATION</p>
+    <h2 class="scene-title">Incomplete Understanding</h2>
+    <p class="narration">The notes are complex and damaged. You understand that the crystal is important — but you are not sure how to use the vial safely. You take it anyway. Perhaps it will be useful.</p>
+    <div class="info-box"><p class="info-title">⚗ ITEM: UNKNOWN VIAL</p>You have it — but you will need to decide whether to use it in combat without fully knowing what it does.</div>
+    <button class="cta-btn" onclick="goTo('s6')">Proceed to the Drake's chamber →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCREEN 5C: STEALTH
+══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="s5c">
+  <div class="scene-card">
+    <p class="scene-badge">STEALTH CHECK</p>
+    <h2 class="scene-title">Moving in Silence</h2>
+
+    <div class="skill-check">
+      <div class="skill-check-header">
+        <div class="skill-die">d20</div>
+        <div>
+          <p class="skill-check-title">DEX — STEALTH</p>
+          <p class="skill-check-sub">DC 14 — The Drake's senses are supernatural</p>
+        </div>
+      </div>
+      <div class="skill-options">
+        <div class="skill-opt selected" style="pointer-events:none">
+          <div class="skill-opt-dot filled"></div>Stealth (DEX) — Move without sound through the passage
+        </div>
+      </div>
+      <p class="formula-tag">d20 + DEX modifier + proficiency = TOTAL</p>
+      <div class="roll-area">
+        <div class="roll-field"><label>YOUR TOTAL</label><input class="roll-input" type="number" id="roll5c" placeholder="?"></div>
+        <button class="roll-btn" onclick="resolveRoll('5c','roll5c',14,'s5c_suc','s5c_fail','s5c_suc')">ROLL</button>
+      </div>
+      <div class="roll-result" id="res-5c"></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="s5c_suc">
+  <div class="scene-card">
+    <p class="scene-badge">✓ STEALTH SUCCESS</p>
+    <h2 class="scene-title">You See Before Being Seen</h2>
+    <p class="narration">You observe the Drake for a full minute from the shadows. You notice its sleeping pattern — every twelve seconds it dims slightly, its attention turning inward as it feeds on the dreams around it. In that moment, it is <em>distracted</em>.</p>
+    <div class="info-box">
+      <p class="info-title">⚡ SURPRISE ROUND ADVANTAGE</p>
+      You gain a free Surprise Round before combat begins. Your first Attack Roll has Advantage. The Drake cannot take a reaction on the first turn.
+    </div>
+    <button class="cta-btn" onclick="gainClue(3); goTo('s6')">Begin the encounter →</button>
+  </div>
+</div>
+
+<div class="screen" id="s5c_fail">
+  <div class="scene-card">
+    <p class="scene-badge">✗ DETECTED</p>
+    <h2 class="scene-title">It Knows You Are Here</h2>
+    <p class="narration">A stone shifts under your foot. The breathing stops. The Drake's eyes open — two pale points of light in the darkness. It has been aware of you since you entered the passage.</p>
+    <div class="info-box"><p class="info-title">⚠ CONSEQUENCE</p>The Drake acts first in combat. It has Initiative over you — roll yours and compare.</div>
+    <button class="cta-btn" onclick="goTo('s6')">Face it →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCREEN 6: THE COMBAT
+══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="s6">
+  <div class="progress-wrap">
+    <div class="progress-label"><span>CHAPTER 3 — THE FIGHT</span><span>Scene 5 of 7</span></div>
+    <div class="progress-bar"><div class="progress-fill" style="width:70%"></div></div>
+  </div>
+
+  <div class="scene-card">
+    <p class="scene-badge">⚔ COMBAT ENCOUNTER</p>
+    <h2 class="scene-title">The Shadow Drake</h2>
+    <p class="atmo">💀 It rises. Its wings fill the chamber. The sleeping villagers stir but do not wake.</p>
+
+    <div class="combat-block">
+      <div class="combat-header">
+        <div class="combat-icon">🐉</div>
+        <div>
+          <p class="combat-title">SHADOW DRAKE — The Nightmare Beneath Thornhill</p>
+          <p style="font-size:13px;color:var(--mist)">CR 3 · Large creature · Darkness type</p>
+        </div>
+      </div>
+      <div class="enemy-stat">
+        <div class="enemy-stat-item"><div class="val">14</div><div class="lbl">ARMOR CLASS</div></div>
+        <div class="enemy-stat-item"><div class="val">52</div><div class="lbl">HIT POINTS</div></div>
+        <div class="enemy-stat-item"><div class="val">+4</div><div class="lbl">TO HIT</div></div>
+      </div>
+      <div class="info-box" style="margin:0">
+        <p class="info-title">SPECIAL ABILITIES</p>
+        <div class="vocab-item"><strong>Shadow Breath</strong><span>DEX Save DC 13 or take 2d6 necrotic damage</span></div>
+        <div class="vocab-item"><strong>Dream Fog</strong><span>WIS Save DC 12 or be Frightened for 1 round</span></div>
+        <div class="vocab-item"><strong>Light Sensitivity</strong><span>Disadvantage on attacks if in bright light</span></div>
+        <div class="vocab-item"><strong>Resistant</strong><span>To bludgeoning, piercing, slashing from non-magical weapons</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scene-card">
+    <h2 class="scene-title">ROUND 1 — Choose Your Action</h2>
+    <p class="narration" style="margin-bottom:16px">You have initiative. Choose what your character does in Round 1.</p>
+
+    <div class="choices">
+      <button class="choice-btn" onclick="goTo('s6_att')">
+        <span class="choice-letter">A</span>
+        <span class="choice-text">
+          ATTACK — Strike with your weapon
+          <span class="choice-tag">Attack Roll: d20 + STR or DEX + proficiency vs AC 14</span>
+        </span>
+      </button>
+      <button class="choice-btn" onclick="goTo('s6_spl')">
+        <span class="choice-letter">B</span>
+        <span class="choice-text">
+          CAST A SPELL — Use a spell slot for maximum damage
+          <span class="choice-tag">Spell Attack Roll or Saving Throw · Check your spell list</span>
+        </span>
+      </button>
+      <button class="choice-btn" onclick="goTo('s6_tor')">
+        <span class="choice-letter">C</span>
+        <span class="choice-text">
+          USE TORCH — Hold up your torch to impose Disadvantage on the Drake
+          <span class="choice-tag">No roll needed · The Drake attacks with Disadvantage this round</span>
+        </span>
+      </button>
+      <button class="choice-btn" onclick="goTo('s6_def')">
+        <span class="choice-letter">D</span>
+        <span class="choice-text">
+          DODGE — Prepare your defence and study its movement
+          <span class="choice-tag">All attacks against you have Disadvantage until next turn</span>
+        </span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ATTACK -->
+<div class="screen" id="s6_att">
+  <div class="scene-card">
+    <p class="scene-badge">⚔ ATTACK ROLL</p>
+    <h2 class="scene-title">Strike!</h2>
+    <p class="narration">You charge forward and bring your weapon down on the creature.</p>
+
+    <div class="skill-check">
+      <div class="skill-check-header">
+        <div class="skill-die">d20</div>
+        <div>
+          <p class="skill-check-title">ATTACK ROLL vs AC 14</p>
+          <p class="skill-check-sub">If you hit: roll your weapon's damage dice + modifier</p>
+        </div>
+      </div>
+      <div class="skill-options">
+        <div class="skill-opt" onclick="selectSkill(this,'Melee Attack (STR)','strMod')">
+          <div class="skill-opt-dot"></div>Melee — d20 + STR modifier + proficiency bonus
+        </div>
+        <div class="skill-opt" onclick="selectSkill(this,'Ranged Attack (DEX)','dexMod')">
+          <div class="skill-opt-dot"></div>Ranged — d20 + DEX modifier + proficiency bonus
+        </div>
+      </div>
+      <p class="formula-tag">A result of 14 or higher = HIT · A natural 20 = CRITICAL HIT (double damage dice)</p>
+      <div class="roll-area">
+        <div class="roll-field"><label>YOUR ATTACK TOTAL</label><input class="roll-input" type="number" id="roll6att" placeholder="?"></div>
+        <button class="roll-btn" onclick="resolveRoll('6att','roll6att',14,'s6_hit','s6_miss','s6_hit')">ROLL</button>
+      </div>
+      <div class="roll-result" id="res-6att"></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="s6_hit">
+  <div class="scene-card">
+    <p class="scene-badge">✓ HIT — ROLL DAMAGE</p>
+    <h2 class="scene-title">The Blow Connects</h2>
+    <p class="narration">Your weapon strikes the Drake across its flank. It recoils — a sound like tearing fabric — and its shadow form ripples. <em>It bleeds darkness.</em></p>
+
+    <div class="skill-check">
+      <div class="skill-check-header">
+        <div class="skill-die">DMG</div>
+        <div>
+          <p class="skill-check-title">DAMAGE ROLL</p>
+          <p class="skill-check-sub">Roll your weapon's damage dice + ability modifier</p>
+        </div>
+      </div>
+      <div class="skill-options">
+        <div class="skill-opt" onclick="selectSkill(this,'d6 weapon (Short Sword/Axe)','strMod')">
+          <div class="skill-opt-dot"></div>d6 + modifier (Short Sword, Hand Axe, etc.)
+        </div>
+        <div class="skill-opt" onclick="selectSkill(this,'d8 weapon (Long Sword/Bow)','strMod')">
+          <div class="skill-opt-dot"></div>d8 + modifier (Long Sword, War Axe, Long Bow)
+        </div>
+        <div class="skill-opt" onclick="selectSkill(this,'d4 weapon (Dagger)','dexMod')">
+          <div class="skill-opt-dot"></div>d4 + modifier (Dagger)
+        </div>
+      </div>
+      <p class="formula-tag">Total damage dealt to the Drake (max HP 52)</p>
+      <div class="roll-area">
+        <div class="roll-field"><label>TOTAL DAMAGE</label><input class="roll-input" type="number" id="rollDmg1" placeholder="?"></div>
+        <button class="roll-btn" onclick="recordDamage('rollDmg1'); goTo('s6_r2')">CONFIRM</button>
+      </div>
+    </div>
+    <button class="cta-btn secondary" onclick="goTo('s6_r2')" style="margin-top:16px">Continue without rolling →</button>
+  </div>
+</div>
+
+<div class="screen" id="s6_miss">
+  <div class="scene-card">
+    <p class="scene-badge">✗ MISS</p>
+    <h2 class="scene-title">The Blow Glances Off</h2>
+    <p class="narration">Your weapon passes through the Drake's shadow form without making solid contact. The creature barely reacts — it knows your weapon alone may not be enough.</p>
+    <div class="info-box"><p class="info-title">💡 TACTICAL NOTE</p>The Drake is resistant to non-magical physical weapons. Consider switching to a different approach in Round 2 — fire, radiant damage, or a magical item if you have one.</div>
+    <button class="cta-btn" onclick="goTo('s6_r2')">Drake takes its turn →</button>
+  </div>
+</div>
+
+<div class="screen" id="s6_spl">
+  <div class="scene-card">
+    <p class="scene-badge">✨ SPELL ATTACK</p>
+    <h2 class="scene-title">Call Upon Your Power</h2>
+    <p class="narration">You channel your magical energy and release it at the Drake. Spells bypass its resistance to physical weapons.</p>
+    <div class="skill-check">
+      <div class="skill-check-header">
+        <div class="skill-die">d20</div>
+        <div>
+          <p class="skill-check-title">SPELL ATTACK ROLL or SAVING THROW</p>
+          <p class="skill-check-sub">Use your spell attack modifier or set DC for the Drake</p>
+        </div>
+      </div>
+      <div class="skill-options">
+        <div class="skill-opt" onclick="selectSkill(this,'Spell Attack Roll (INT/WIS/CHA)','intMod')">
+          <div class="skill-opt-dot"></div>Spell Attack Roll: d20 + spellcasting modifier + proficiency vs AC 14
+        </div>
+        <div class="skill-opt" onclick="selectSkill(this,'Saving Throw Spell (Drake saves)','intMod')">
+          <div class="skill-opt-dot"></div>Saving Throw Spell: Drake rolls d20 + its modifier vs your Spell Save DC
+        </div>
+      </div>
+      <p class="formula-tag">Fire and Radiant spells deal full damage. Other types deal half (Drake is resistant to cold and lightning).</p>
+      <div class="roll-area">
+        <div class="roll-field"><label>SPELL TOTAL / DC</label><input class="roll-input" type="number" id="roll6spl" placeholder="?"></div>
+        <button class="roll-btn" onclick="resolveRoll('6spl','roll6spl',14,'s6_spl_hit','s6_r2','s6_spl_hit')">ROLL</button>
+      </div>
+      <div class="roll-result" id="res-6spl"></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="s6_spl_hit">
+  <div class="scene-card">
+    <p class="scene-badge">✨ SPELL HITS</p>
+    <h2 class="scene-title">Magic Tears Through Darkness</h2>
+    <p class="narration">The spell connects. The Drake shrieks — a sound that reverberates through the stone walls of the dungeon. Several sleeping villagers stir. Fire and radiant energy bypass its resistances entirely.</p>
+    <div class="info-box"><p class="info-title">✓ MAXIMUM EFFECT</p>Roll your spell's damage dice. Fire and Radiant damage is not halved. Add it to the Drake's total damage received.</div>
+    <button class="cta-btn" onclick="goTo('s6_r2')">Drake takes its turn →</button>
+  </div>
+</div>
+
+<div class="screen" id="s6_tor">
+  <div class="scene-card">
+    <p class="scene-badge">🔦 LIGHT TACTIC</p>
+    <h2 class="scene-title">Blinding the Darkness</h2>
+    <p class="narration">You thrust your torch directly at the Drake's face. It recoils from the bright light, its eyes slit to narrow points. For this round, it attacks with Disadvantage.</p>
+    <div class="info-box"><p class="info-title">⚡ TACTICAL ADVANTAGE</p>The Drake's next attack against you or an ally has Disadvantage — it rolls 2d20 and uses the lower result. This is a smart use of your environment.</div>
+    <button class="cta-btn" onclick="goTo('s6_r2')">Drake takes its turn →</button>
+  </div>
+</div>
+
+<div class="screen" id="s6_def">
+  <div class="scene-card">
+    <p class="scene-badge">🛡 DODGE ACTION</p>
+    <h2 class="scene-title">Watching It Move</h2>
+    <p class="narration">You take the Dodge action — not running, just staying mobile and reading the creature's patterns. All attacks against you this round have Disadvantage.</p>
+    <div class="info-box"><p class="info-title">💡 INFORMATION GAINED</p>Watching it move, you notice: it favours its left side. Its right wing moves slower. In Round 2, your Attack Roll against its right side has Advantage.</div>
+    <button class="cta-btn" onclick="gainClue(3); goTo('s6_r2')">Drake takes its turn →</button>
+  </div>
+</div>
+
+<!-- ROUND 2 — DRAKE ATTACKS -->
+<div class="screen" id="s6_r2">
+  <div class="scene-card">
+    <p class="scene-badge">⚔ THE DRAKE'S TURN</p>
+    <h2 class="scene-title">Round 1 — The Drake Strikes Back</h2>
+    <p class="narration">The creature opens its maw. A cloud of dark, cold energy pours forward — its <strong>Shadow Breath</strong>.</p>
+
+    <div class="combat-block">
+      <div class="combat-header">
+        <div class="combat-icon">💀</div>
+        <div><p class="combat-title">SHADOW BREATH ATTACK</p></div>
+      </div>
+      <p style="color:var(--parchment);font-size:16px;line-height:1.7;margin-bottom:14px">
+        Make a <strong>DEX Saving Throw</strong> against <strong>DC 13</strong>.
+        <br>Success: take half of 2d6 necrotic damage.
+        <br>Failure: take full 2d6 necrotic damage.
+      </p>
+    </div>
+
+    <div class="skill-check">
+      <div class="skill-check-header">
+        <div class="skill-die">d20</div>
+        <div>
+          <p class="skill-check-title">DEX SAVING THROW — DC 13</p>
+          <p class="skill-check-sub">d20 + DEX modifier + proficiency (if DEX save trained)</p>
+        </div>
+      </div>
+      <div class="skill-options">
+        <div class="skill-opt selected" style="pointer-events:none">
+          <div class="skill-opt-dot filled"></div>DEX Save (d20 + DEX modifier)
+        </div>
+      </div>
+      <p class="formula-tag">13 or higher = SAVE (half damage) · 12 or lower = FAIL (full damage)</p>
+      <div class="roll-area">
+        <div class="roll-field"><label>YOUR DEX SAVE TOTAL</label><input class="roll-input" type="number" id="rollSave1" placeholder="?"></div>
+        <button class="roll-btn" onclick="resolveRoll('Save1','rollSave1',13,'s6_saved','s6_hit_by','s6_saved')">ROLL SAVE</button>
+      </div>
+      <div class="roll-result" id="res-Save1"></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="s6_saved">
+  <div class="scene-card">
+    <p class="scene-badge">✓ SAVED</p>
+    <h2 class="scene-title">You Roll Away in Time</h2>
+    <p class="narration">The shadow breath washes past you. You feel the cold touch your skin but no serious damage — you move fast enough to catch only the edge of the effect. Take half of 2d6 necrotic damage (roll and divide by 2, round down).</p>
+    <div class="info-box"><p class="info-title">⚔ ROUND 2</p>The Drake is wounded but still dangerous. It is beginning to draw the sleeping villagers' energy faster — you can see their faces going pale. You must end this soon.</div>
+    <button class="cta-btn" onclick="goTo('s6_r3')">Round 2 — Your Turn →</button>
+  </div>
+</div>
+
+<div class="screen" id="s6_hit_by">
+  <div class="scene-card">
+    <p class="scene-badge">✗ HIT — TAKE DAMAGE</p>
+    <h2 class="scene-title">The Shadow Breath Hits You</h2>
+    <p class="narration">The necrotic energy washes over you. Roll 2d6 and take full damage. Subtract it from your Hit Points. The cold goes all the way through — you feel your strength temporarily dimmed.</p>
+    <div class="info-box"><p class="info-title">⚠ NOTE</p>If this brings you to 0 HP in the story, you are not dead — you fall unconscious and must make 3 Death Saving Throws on future turns (d20 · 10+ = success · 3 successes = stable).</div>
+    <button class="cta-btn" onclick="goTo('s6_r3')">Round 2 — Press on →</button>
+  </div>
+</div>
+
+<!-- ROUND 3 — DECISIVE MOMENT -->
+<div class="screen" id="s6_r3">
+  <div class="progress-wrap">
+    <div class="progress-label"><span>CHAPTER 3 — ROUND 2</span><span>Scene 6 of 7</span></div>
+    <div class="progress-bar"><div class="progress-fill" style="width:84%"></div></div>
+  </div>
+
+  <div class="scene-card">
+    <p class="scene-badge">⚔ THE DECISIVE MOMENT</p>
+    <h2 class="scene-title">Round 2 — The Drake Is Weakening</h2>
+    <p class="narration">
+      The Drake is slower now — you can see it. Whatever damage you have dealt,
+      combined with the light and the noise of the fight, has disrupted its connection to the Dream Crystal.
+      Some of the villagers are beginning to stir.
+    </p>
+    <p class="narration">
+      The Drake draws itself up for one final powerful strike.
+      You have one more round to bring it down before it uses its most powerful ability:
+      <strong>Mass Dream Fog</strong> — which would knock everyone in the room unconscious, including you.
+    </p>
+
+    <div class="sep"><span>CHOOSE YOUR FINAL ACTION</span></div>
+
+    <div class="choices">
+      <button class="choice-btn" onclick="goTo('s7_att')">
+        <span class="choice-letter">A</span>
+        <span class="choice-text">
+          All-out attack — use every action available to deal maximum damage
+          <span class="choice-tag">Attack + Bonus Action if available · Risk it all</span>
+        </span>
+      </button>
+      <button class="choice-btn" onclick="goTo('s7_smash')">
+        <span class="choice-letter">B</span>
+        <span class="choice-text">
+          Target the Dream Crystal — destroy it to break the Drake's power
+          <span class="choice-tag">INT — Arcana DC 14 · Alternative victory condition</span>
+        </span>
+      </button>
+      <button class="choice-btn" onclick="goTo('s7_help')">
+        <span class="choice-letter">C</span>
+        <span class="choice-text">
+          Use Help Action — wake a villager to distract the Drake
+          <span class="choice-tag">DEX DC 11 · Creates Advantage for your next attack</span>
+        </span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- FINAL ATTACK -->
+<div class="screen" id="s7_att">
+  <div class="scene-card">
+    <p class="scene-badge">⚔ FINAL ATTACK ROLL</p>
+    <h2 class="scene-title">Everything You Have</h2>
+    <p class="narration">You pour every ounce of strength into this. Your weapon — or your magic — rises and falls with everything behind it.</p>
+
+    <div class="skill-check">
+      <div class="skill-check-header">
+        <div class="skill-die">d20</div>
+        <div>
+          <p class="skill-check-title">FINAL ATTACK ROLL — vs AC 14</p>
+          <p class="skill-check-sub">The Drake is weakened: AC is now 12 (reduced from damage)</p>
+        </div>
+      </div>
+      <div class="skill-options">
+        <div class="skill-opt" onclick="selectSkill(this,'Weapon Attack','strMod')">
+          <div class="skill-opt-dot"></div>Weapon Attack: d20 + STR/DEX + proficiency vs AC 12
+        </div>
+        <div class="skill-opt" onclick="selectSkill(this,'Spell Attack','intMod')">
+          <div class="skill-opt-dot"></div>Spell Attack: d20 + spell modifier + proficiency vs AC 12
+        </div>
+      </div>
+      <p class="formula-tag">A natural 20 = CRITICAL — double all damage dice</p>
+      <div class="roll-area">
+        <div class="roll-field"><label>YOUR FINAL ATTACK</label><input class="roll-input" type="number" id="rollFinal" placeholder="?"></div>
+        <button class="roll-btn" onclick="resolveRoll('Final','rollFinal',12,'s_victory','s7_nearmiss','s_victory')">ROLL</button>
+      </div>
+      <div class="roll-result" id="res-Final"></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="s7_nearmiss">
+  <div class="scene-card">
+    <p class="scene-badge">SO CLOSE</p>
+    <h2 class="scene-title">It's Not Over Yet</h2>
+    <p class="narration">The blow is powerful but not quite enough to finish the Drake. It roars — a sound that shakes the ceiling. Dust falls. But it is clearly failing. One more action and this is over.</p>
+    <div class="info-box"><p class="info-title">BONUS ACTION</p>If your class has a bonus action available — use it now. Add a d4 inspiration die, use Cunning Action, or make a second attack if your class allows it. You WILL bring it down.</div>
+    <button class="cta-btn" onclick="goTo('s_victory')">Final blow lands — Victory →</button>
+  </div>
+</div>
+
+<div class="screen" id="s7_smash">
+  <div class="scene-card">
+    <p class="scene-badge">ARCANA CHECK — CRYSTAL</p>
+    <h2 class="scene-title">Target the Source</h2>
+    <p class="narration">You remember — or you guessed — that the Dream Crystal is the Drake's source of power. If you destroy it, everything collapses.</p>
+    <div class="skill-check">
+      <div class="skill-check-header">
+        <div class="skill-die">d20</div>
+        <div>
+          <p class="skill-check-title">INT — ARCANA or STR — Athletics</p>
+          <p class="skill-check-sub">DC 14 — Reach the crystal and shatter it</p>
+        </div>
+      </div>
+      <div class="skill-options">
+        <div class="skill-opt" onclick="selectSkill(this,'Arcana — Identify the weak point','intMod')">
+          <div class="skill-opt-dot"></div>Arcana (INT) — Find and strike the exact weak point
+        </div>
+        <div class="skill-opt" onclick="selectSkill(this,'Athletics — Raw force','strMod')">
+          <div class="skill-opt-dot"></div>Athletics (STR) — Smash it with brute strength
+        </div>
+      </div>
+      <p class="formula-tag">d20 + modifier + proficiency = TOTAL</p>
+      <div class="roll-area">
+        <div class="roll-field"><label>YOUR TOTAL</label><input class="roll-input" type="number" id="rollCrystal" placeholder="?"></div>
+        <button class="roll-btn" onclick="resolveRoll('Crystal','rollCrystal',14,'s_victory','s7_att','s_victory')">ROLL</button>
+      </div>
+      <div class="roll-result" id="res-Crystal"></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="s7_help">
+  <div class="scene-card">
+    <p class="scene-badge">HELP ACTION</p>
+    <h2 class="scene-title">Wake Someone Up</h2>
+    <p class="narration">You dash toward the nearest sleeping villager — a young man — and shake him awake. He gasps, sits up, sees the Drake, and — in a moment of pure instinct — throws his boot directly at its face.</p>
+    <div class="info-box"><p class="info-title">⚡ ADVANTAGE ON FINAL ATTACK</p>The Drake is distracted. Your next attack roll has Advantage — roll twice and use the higher result.</div>
+    <button class="cta-btn" onclick="goTo('s7_att_adv')">Make your attack with Advantage →</button>
+  </div>
+</div>
+
+<div class="screen" id="s7_att_adv">
+  <div class="scene-card">
+    <p class="scene-badge">⚔ ATTACK WITH ADVANTAGE</p>
+    <h2 class="scene-title">Advantage — Roll Twice, Keep the Higher</h2>
+    <div class="skill-check">
+      <div class="skill-check-header">
+        <div class="skill-die">d20</div>
+        <div>
+          <p class="skill-check-title">ATTACK WITH ADVANTAGE — vs AC 12</p>
+          <p class="skill-check-sub">Roll d20 TWICE — enter the higher result</p>
+        </div>
+      </div>
+      <div class="skill-options">
+        <div class="skill-opt selected" style="pointer-events:none">
+          <div class="skill-opt-dot filled"></div>ADVANTAGE: Roll d20 twice, take the HIGHER number, then add your modifiers
+        </div>
+      </div>
+      <p class="formula-tag">Higher d20 + STR or DEX or Spell modifier + proficiency</p>
+      <div class="roll-area">
+        <div class="roll-field"><label>YOUR BEST TOTAL</label><input class="roll-input" type="number" id="rollAdvFinal" placeholder="?"></div>
+        <button class="roll-btn" onclick="resolveRoll('AdvFinal','rollAdvFinal',12,'s_victory','s_victory','s_victory')">ROLL</button>
+      </div>
+      <div class="roll-result" id="res-AdvFinal"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     VICTORY SCREEN
+══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="s_victory">
+  <div class="progress-wrap">
+    <div class="progress-label"><span>CHAPTER 4 — THE ENDING</span><span>Scene 7 of 7</span></div>
+    <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+  </div>
+
+  <div class="victory-wrap">
+    <span class="victory-icon">🏆</span>
+    <h2 class="victory-title">Victory!</h2>
+    <p class="victory-sub">The Shadow Drake falls.</p>
+  </div>
+
+  <div class="scene-card">
+    <p class="scene-badge">THE ENDING</p>
+    <h2 class="scene-title">The Morning After</h2>
+    <p class="atmo">☀ Light floods the dungeon. The fog lifts. Two hundred people open their eyes.</p>
+    <p class="narration">
+      The Drake's form dissolves — not burning, not exploding — simply <em>unravelling</em>,
+      like a dream when the morning comes. The darkness in the chamber recedes.
+      From somewhere above, the first light of the sun finds its way down the stone staircase.
+    </p>
+    <p class="narration">
+      One by one, the villagers of Millhaven open their eyes.
+      They are confused, cold, hungry — but alive. Every single one of them.
+    </p>
+    <p class="narration">
+      You walk back through the dungeon, now lit by dawn.
+      Behind you come two hundred people — talking softly, helping each other up,
+      blinking in the light they thought they would never see again.
+    </p>
+    <div class="dialogue">
+      <p class="speaker">MARTA — finding you at the dungeon entrance</p>
+      <p class="line">"You came. You actually came. I don't know your name. I don't know where you're from. But I will know your name for the rest of my life. Millhaven remembers its heroes."</p>
+    </div>
+  </div>
+
+  <div class="victory-rewards">
+    <h3>🎖 REWARDS & ACHIEVEMENTS</h3>
+    <div class="reward-item">⚔ <span>Combat completed — Shadow Drake defeated</span></div>
+    <div class="reward-item">👥 <span>All 200 villagers of Millhaven rescued</span></div>
+    <div class="reward-item">🔑 <span>Clues collected: <span id="clueCount">0</span> / 4</span></div>
+    <div class="reward-item">✨ <span>200 XP awarded — enough to level up to Level 3</span></div>
+    <div class="reward-item">💰 <span>Millhaven offers you free lodging for life and 50 gold pieces</span></div>
+  </div>
+
+  <div class="scene-card">
+    <h2 class="scene-title" style="font-size:18px">What Did You Learn? — Exit Reflection</h2>
+    <p class="narration" style="font-size:15px">Answer these questions in English before closing the adventure.</p>
+    <div class="info-box">
+      <p class="info-title">✏ REFLECTION QUESTIONS</p>
+      <div class="vocab-item"><strong>1.</strong><span>Which skill check was the most difficult for your character? Why?</span></div>
+      <div class="vocab-item"><strong>2.</strong><span>What decision do you think helped you the most — and why?</span></div>
+      <div class="vocab-item"><strong>3.</strong><span>If you played again, what would you do differently?</span></div>
+      <div class="vocab-item"><strong>4.</strong><span>Write one sentence in English describing your character's greatest moment in this story.</span></div>
+    </div>
+  </div>
+
+  <div class="vocab-box">
+    <p class="vocab-title">📖 VOCABULARY FROM THIS ADVENTURE</p>
+    <div class="vocab-item"><strong>necrotic</strong><span>relating to the death and decay of living tissue; a type of magical damage</span></div>
+    <div class="vocab-item"><strong>coherent</strong><span>logical and consistent; able to speak and think clearly</span></div>
+    <div class="vocab-item"><strong>trance</strong><span>a state between sleep and waking, often caused by magic</span></div>
+    <div class="vocab-item"><strong>resistance</strong><span>in D&D: taking half damage from a specific type of attack</span></div>
+    <div class="vocab-item"><strong>ephemeral</strong><span>lasting for a very short time; here, the Drake's dissolving form</span></div>
+    <div class="vocab-item"><strong>luminescent</strong><span>emitting soft light without heat, like the blue fungi in the dungeon</span></div>
+  </div>
+
+  <button class="cta-btn" onclick="restartGame()" style="margin-top:24px">↩ Play Again with a Different Character</button>
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────
+const state = { clues: 0, selectedSkill: null, selectedMod: null, totalDamage: 0 };
+
+// ── NAVIGATION ─────────────────────────────────────────────────
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById(id);
+  if (target) {
+    target.classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+}
+
+// ── CHARACTER START ─────────────────────────────────────────────
+function startAdventure() {
+  const name = document.getElementById('charName').value.trim();
+  const cls  = document.getElementById('charClass').value;
+  if (!name || !cls) {
+    alert('Please enter your character name and class before starting.');
+    return;
+  }
+  document.querySelector('.clue-tracker').classList.add('visible');
+  updateClueTracker();
+  goTo('s1');
+}
+
+// ── CLUES ───────────────────────────────────────────────────────
+function gainClue(n) {
+  if (n <= 4) {
+    document.getElementById('c'+n).classList.add('filled');
+    state.clues = document.querySelectorAll('.clue-dot.filled').length;
+    if (document.getElementById('clueCount'))
+      document.getElementById('clueCount').textContent = state.clues;
+  }
+}
+function updateClueTracker() {
+  if (document.getElementById('clueCount'))
+    document.getElementById('clueCount').textContent = state.clues;
+}
+
+// ── SKILL SELECTION ─────────────────────────────────────────────
+function selectSkill(el, skillName, modId) {
+  el.closest('.skill-options').querySelectorAll('.skill-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  el.querySelector('.skill-opt-dot').classList.add('filled');
+  state.selectedSkill = skillName;
+  state.selectedMod   = modId;
+}
+
+// ── GET MODIFIER ────────────────────────────────────────────────
+function getMod(modId) {
+  const el = document.getElementById(modId);
+  return el ? (parseInt(el.value) || 0) : 0;
+}
+function getProf() {
+  return parseInt(document.getElementById('profBonus')?.value) || 2;
+}
+
+// ── RESOLVE ROLL ────────────────────────────────────────────────
+function resolveRoll(key, inputId, dc, successScreen, failScreen, partialScreen) {
+  const input   = document.getElementById(inputId);
+  const resultEl= document.getElementById('res-'+key);
+  const total   = parseInt(input?.value);
+
+  if (!total || total < 1 || total > 30) {
+    if (resultEl) { resultEl.style.display='block'; resultEl.className='roll-result fail'; resultEl.innerHTML='⚠ Please enter a valid roll total (1–30).'; }
+    return;
+  }
+
+  const nat20 = (total - getMod(state.selectedMod||'strMod') - getProf()) === 20;
+  const nat1  = (total - getMod(state.selectedMod||'strMod') - getProf()) === 1;
+
+  let msg = '', cls = '', next = '';
+
+  if (nat20) {
+    cls  = 'success';
+    msg  = `🎉 <strong>Natural 20 — Critical Success!</strong> Your total: <strong>${total}</strong> vs DC ${dc}. Exceptional result — you gain maximum effect.`;
+    next = successScreen;
+  } else if (nat1) {
+    cls  = 'fail';
+    msg  = `💀 <strong>Natural 1 — Critical Failure!</strong> Your total: <strong>${total}</strong>. Something goes wrong beyond the numbers.`;
+    next = failScreen;
+  } else if (total >= dc) {
+    cls  = 'success';
+    msg  = `✓ <strong>Success!</strong> Your total: <strong>${total}</strong> vs DC ${dc}. You passed by ${total - dc}.`;
+    next = successScreen;
+  } else if (total >= dc - 3) {
+    cls  = 'partial';
+    msg  = `◐ <strong>Partial success.</strong> Your total: <strong>${total}</strong> vs DC ${dc}. So close — you get part of what you needed.`;
+    next = partialScreen;
+  } else {
+    cls  = 'fail';
+    msg  = `✗ <strong>Failed.</strong> Your total: <strong>${total}</strong> vs DC ${dc}. The check doesn't go your way.`;
+    next = failScreen;
+  }
+
+  if (resultEl) {
+    resultEl.style.display = 'block';
+    resultEl.className     = 'roll-result ' + cls;
+    resultEl.innerHTML     = msg + `<br><br><button class="roll-btn" style="margin-top:8px;width:100%" onclick="goTo('${next}')">Continue →</button>`;
+  }
+}
+
+// ── DAMAGE RECORD ───────────────────────────────────────────────
+function recordDamage(inputId) {
+  const val = parseInt(document.getElementById(inputId)?.value) || 0;
+  state.totalDamage += val;
+}
+
+// ── RESTART ─────────────────────────────────────────────────────
+function restartGame() {
+  state.clues = 0; state.totalDamage = 0;
+  document.querySelectorAll('.clue-dot').forEach(d => d.classList.remove('filled'));
+  document.querySelectorAll('.roll-result').forEach(r => { r.style.display='none'; r.textContent=''; });
+  document.querySelectorAll('.roll-input').forEach(i => i.value = '');
+  document.querySelectorAll('.skill-opt').forEach(o => { o.classList.remove('selected'); o.querySelector('.skill-opt-dot')?.classList.remove('filled'); });
+  document.querySelector('.clue-tracker').classList.remove('visible');
+  goTo('s0');
+}
+</script>
+</body>
+</html>
